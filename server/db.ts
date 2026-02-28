@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, platforms, transformations, exportHistory, InsertTransformation, InsertExportHistory } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,49 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Platforms queries
+export async function getPlatforms() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(platforms);
+}
+
+export async function getPlatformByName(name: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(platforms).where(eq(platforms.name, name)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// Transformations queries
+export async function createTransformation(transformation: InsertTransformation) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.insert(transformations).values(transformation);
+}
+
+export async function getUserTransformations(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(transformations).where(eq(transformations.userId, userId));
+}
+
+export async function updateTransformation(id: number, updates: Partial<InsertTransformation>) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.update(transformations).set(updates).where(eq(transformations.id, id));
+}
+
+export async function getTransformationById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(transformations).where(eq(transformations.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// Export history queries
+export async function recordExport(exportRecord: InsertExportHistory) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.insert(exportHistory).values(exportRecord);
+}

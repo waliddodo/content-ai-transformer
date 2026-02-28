@@ -25,4 +25,43 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+export const platforms = mysqlTable("platforms", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 50 }).notNull(), // blog, facebook, instagram, twitter, linkedin
+  displayName: varchar("displayName", { length: 100 }).notNull(),
+  imageWidth: int("imageWidth").notNull(),
+  imageHeight: int("imageHeight").notNull(),
+  characterLimit: int("characterLimit"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Platform = typeof platforms.$inferSelect;
+export type InsertPlatform = typeof platforms.$inferInsert;
+
+export const transformations = mysqlTable("transformations", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  originalContent: text("originalContent").notNull(),
+  platformId: int("platformId").notNull(),
+  rewrittenContent: text("rewrittenContent"),
+  imageUrl: varchar("imageUrl", { length: 500 }),
+  imagePrompt: text("imagePrompt"),
+  status: mysqlEnum("status", ["pending", "completed", "failed"]).default("pending").notNull(),
+  errorMessage: text("errorMessage"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Transformation = typeof transformations.$inferSelect;
+export type InsertTransformation = typeof transformations.$inferInsert;
+
+export const exportHistory = mysqlTable("exportHistory", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  transformationId: int("transformationId").notNull(),
+  exportFormat: mysqlEnum("exportFormat", ["text", "image", "pdf", "json"]).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ExportHistory = typeof exportHistory.$inferSelect;
+export type InsertExportHistory = typeof exportHistory.$inferInsert;
