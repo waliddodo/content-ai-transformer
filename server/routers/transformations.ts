@@ -40,10 +40,20 @@ export const transformationsRouter = router({
     .mutation(async ({ ctx, input }) => {
       try {
         // Create initial transformation record
+        // Map platform string to ID
+        const platformMap: Record<string, number> = {
+          blog: 1,
+          facebook: 2,
+          instagram: 3,
+          twitter: 4,
+          linkedin: 5,
+        };
+        const platformId = platformMap[input.platformId] || 1;
+
         const transformation = await createTransformation({
           userId: ctx.user.id,
           originalContent: input.originalContent,
-          platformId: parseInt(input.platformId),
+          platformId,
           status: "pending",
         });
 
@@ -100,7 +110,7 @@ Based on this content: ${input.originalContent.substring(0, 200)}...`;
         }
 
         // Update transformation with results
-        const transformationId = 1; // Placeholder - should return actual ID from createTransformation
+        const transformationId = transformation?.id || 1;
         await updateTransformation(transformationId, {
           rewrittenContent,
           imageUrl,

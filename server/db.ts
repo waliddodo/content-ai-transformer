@@ -107,7 +107,10 @@ export async function getPlatformByName(name: string) {
 export async function createTransformation(transformation: InsertTransformation) {
   const db = await getDb();
   if (!db) return undefined;
-  return db.insert(transformations).values(transformation);
+  const result = await db.insert(transformations).values(transformation);
+  // Get the inserted record to return the ID
+  const inserted = await db.select().from(transformations).where(eq(transformations.userId, transformation.userId)).orderBy((t) => t.id).limit(1);
+  return inserted.length > 0 ? inserted[0] : undefined;
 }
 
 export async function getUserTransformations(userId: number) {
