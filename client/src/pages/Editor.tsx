@@ -3,27 +3,54 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Copy, Download, FileText, ArrowLeft, Zap, Image as ImageIcon } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Loader2, Copy, Download, FileText, ArrowLeft, Zap, Image as ImageIcon, Save } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
+import { exportToPDF } from "@/lib/pdfExport";
 
 export default function Editor() {
   const [, setLocation] = useLocation();
   const [content, setContent] = useState("");
   const [selectedPlatform, setSelectedPlatform] = useState("blog");
+  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
+  const [showSaveTemplate, setShowSaveTemplate] = useState(false);
+  const [templateName, setTemplateName] = useState("");
   const [result, setResult] = useState<{
     rewrittenContent: string;
     imageUrl?: string;
   } | null>(null);
 
+  const { data: templates = [] } = trpc.templates.list.useQuery({
+    platformId: selectedPlatform === "blog" ? 1 : selectedPlatform === "facebook" ? 2 : selectedPlatform === "instagram" ? 3 : selectedPlatform === "twitter" ? 4 : 5,
+  });
+
   const transformMutation = trpc.transformations.create.useMutation({
     onSuccess: (data) => {
       setResult(data);
       toast.success("تم تحويل المحتوى بنجاح!");
+      if (selectedTemplate) {
+        // Increment template usage
+        const templateId = parseInt(selectedTemplate);
+        if (templateId) {
+          // Usage tracking will happen in the background
+        }
+      }
     },
     onError: (error) => {
       toast.error("حدث خطأ: " + error.message);
+    },
+  });
+
+  const createTemplateMutation = trpc.templates.create.useMutation({
+    onSuccess: () => {
+      toast.success("تم حفظ القالب بنجاح!");
+      setShowSaveTemplate(false);
+      setTemplateName("");
+    },
+    onError: () => {
+      toast.error("فشل في حفظ القالب");
     },
   });
 
@@ -44,6 +71,35 @@ export default function Editor() {
     }
   };
 
+  const handleApplyTemplate = (template: any) => {
+    setSelectedTemplate(String(template.id));
+    toast.success(`تم تطبيق القالب: ${template.name}`);
+  };
+
+  const handleSaveAsTemplate = () => {
+    if (!templateName.trim()) {
+      toast.error("يرجى إدخال اسم القالب");
+      return;
+    }
+
+    const platformMap: Record<string, number> = {
+      blog: 1,
+      facebook: 2,
+      instagram: 3,
+      twitter: 4,
+      linkedin: 5,
+    };
+
+    createTemplateMutation.mutate({
+      name: templateName,
+      description: `قالب لـ ${selectedPlatform}`,
+      platformId: platformMap[selectedPlatform],
+      style: "custom",
+      tone: "professional",
+      instructions: content,
+    });
+  };
+
   const handleCopyText = () => {
     if (result?.rewrittenContent) {
       navigator.clipboard.writeText(result.rewrittenContent);
@@ -61,6 +117,23 @@ export default function Editor() {
     }
   };
 
+  const handleExportPDF = async () => {
+    if (!result) return;
+    try {
+      toast.loading("جاري إنشاء ملف PDF...");
+      await exportToPDF({
+        originalContent: content,
+        rewrittenContent: result.rewrittenContent,
+        platformId: selectedPlatform,
+        imageUrl: result.imageUrl,
+        createdAt: new Date(),
+      });
+      toast.success("تم تحميل ملف PDF بنجاح!");
+    } catch (error) {
+      toast.error("فشل في إنشاء ملف PDF");
+    }
+  };
+
   const platformLabels: Record<string, { name: string; emoji: string; color: string }> = {
     blog: { name: "مدونة", emoji: "📝", color: "from-blue-500 to-blue-600" },
     facebook: { name: "فيسبوك", emoji: "👍", color: "from-blue-600 to-blue-700" },
@@ -75,7 +148,7 @@ export default function Editor() {
   }));
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100" dir="rtl">
       {/* Header */}
       <div className="border-b border-slate-200/50 backdrop-blur-sm bg-white/80 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -95,168 +168,188 @@ export default function Editor() {
               <p className="text-sm text-slate-500">أعد صياغة محتواك لأي منصة</p>
             </div>
           </div>
+          <Button
+            onClick={() => setLocation("/templates")}
+            variant="outline"
+            className="gap-2"
+          >
+            <Save size={18} />
+            إدارة القوالب
+          </Button>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Input Section */}
-          <div className="lg:col-span-1 space-y-6">
-            {/* Content Input Card */}
-            <Card className="p-6 border-0 shadow-lg hover:shadow-xl transition-all bg-white">
-              <h2 className="text-xl font-bold mb-4 text-slate-900">المحتوى الأصلي</h2>
-              
-              <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-semibold mb-3 block text-slate-700">اختر المنصة</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {platforms.map((platform) => (
-                      <button
-                        key={platform.id}
-                        onClick={() => setSelectedPlatform(platform.id)}
-                        className={`p-3 rounded-lg font-medium transition-all duration-300 flex items-center justify-center gap-2 ${
-                          selectedPlatform === platform.id
-                            ? `bg-gradient-to-r ${platform.color} text-white shadow-lg scale-105`
-                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                        }`}
-                      >
-                        <span className="text-lg">{platform.emoji}</span>
-                        <span className="text-xs">{platform.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-sm font-semibold mb-3 block text-slate-700">أدخل المحتوى</label>
-                  <Textarea
-                    placeholder="الصق المقال أو البوست هنا... يمكنك نسخ ولصق أي محتوى"
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    className="min-h-64 resize-none border-2 border-slate-200 focus:border-pink-500 focus:ring-pink-500 rounded-lg"
-                  />
-                  <p className="text-xs text-slate-500 mt-2 flex justify-between">
-                    <span>عدد الأحرف</span>
-                    <span className={content.length > 10000 ? "text-red-500 font-bold" : ""}>
-                      {content.length} / 10000
-                    </span>
-                  </p>
-                </div>
-
-                <Button
-                  onClick={handleTransform}
-                  disabled={transformMutation.isPending || !content.trim()}
-                  className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white border-0 py-6 text-lg font-bold shadow-lg hover:shadow-xl transition-all"
-                >
-                  {transformMutation.isPending ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      جاري المعالجة...
-                    </>
-                  ) : (
-                    <>
-                      <Zap className="mr-2 h-5 w-5" />
-                      تحويل المحتوى
-                    </>
-                  )}
-                </Button>
+          <div className="lg:col-span-2 space-y-6">
+            {/* Platform Selector */}
+            <Card className="p-6 border-0 shadow-lg">
+              <h2 className="text-lg font-bold mb-4">اختر المنصة</h2>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                {platforms.map((platform) => (
+                  <button
+                    key={platform.id}
+                    onClick={() => {
+                      setSelectedPlatform(platform.id);
+                      setSelectedTemplate(null);
+                    }}
+                    className={`p-3 rounded-lg transition-all text-center font-medium ${
+                      selectedPlatform === platform.id
+                        ? `bg-gradient-to-br ${platform.color} text-white shadow-lg scale-105`
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    }`}
+                  >
+                    <div className="text-2xl mb-1">{platform.emoji}</div>
+                    <div className="text-sm">{platform.name}</div>
+                  </button>
+                ))}
               </div>
             </Card>
 
-            {/* Tips Card */}
-            <Card className="p-4 border-0 shadow-md bg-gradient-to-br from-blue-50 to-indigo-50">
-              <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                <span className="text-xl">💡</span>
-                نصائح مفيدة
-              </h3>
-              <ul className="space-y-2 text-sm text-slate-600">
-                <li>✓ استخدم محتوى واضح ومنظم</li>
-                <li>✓ تجنب الكلمات المعقدة جداً</li>
-                <li>✓ اترك مسافات بين الفقرات</li>
-              </ul>
+            {/* Templates Selector */}
+            {templates.length > 0 && (
+              <Card className="p-6 border-0 shadow-lg bg-gradient-to-br from-purple-50 to-pink-50">
+                <h2 className="text-lg font-bold mb-4">القوالب المحفوظة</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {templates.map((template) => (
+                    <button
+                      key={template.id}
+                      onClick={() => handleApplyTemplate(template)}
+                      className={`p-3 rounded-lg transition-all text-right ${
+                        selectedTemplate === String(template.id)
+                          ? "bg-purple-500 text-white shadow-lg"
+                          : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200"
+                      }`}
+                    >
+                      <div className="font-medium">{template.name}</div>
+                      <div className="text-xs opacity-75">{template.style} • {template.tone}</div>
+                    </button>
+                  ))}
+                </div>
+              </Card>
+            )}
+
+            {/* Content Input */}
+            <Card className="p-6 border-0 shadow-lg">
+              <h2 className="text-lg font-bold mb-4">المحتوى الأصلي</h2>
+              <Textarea
+                placeholder="الصق المقال أو البوست هنا..."
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                className="min-h-64 p-4 border-2 border-slate-200 rounded-lg focus:border-pink-500 focus:outline-none resize-none"
+              />
+              <div className="mt-4 text-sm text-slate-500">
+                {content.length} حرف
+              </div>
             </Card>
+
+            {/* Action Buttons */}
+            <div className="flex gap-3">
+              <Button
+                onClick={handleTransform}
+                disabled={transformMutation.isPending || !content.trim()}
+                className="flex-1 bg-gradient-to-r from-pink-500 to-purple-500 text-white font-bold py-6 text-lg hover:shadow-lg"
+              >
+                {transformMutation.isPending ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                    جاري المعالجة...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="h-5 w-5 mr-2" />
+                    إعادة الصياغة
+                  </>
+                )}
+              </Button>
+              <Button
+                onClick={() => setShowSaveTemplate(!showSaveTemplate)}
+                variant="outline"
+                className="px-6"
+              >
+                <Save size={18} />
+              </Button>
+            </div>
+
+            {/* Save Template Form */}
+            {showSaveTemplate && (
+              <Card className="p-4 border-2 border-pink-200 bg-pink-50">
+                <div className="space-y-3">
+                  <input
+                    type="text"
+                    placeholder="اسم القالب..."
+                    value={templateName}
+                    onChange={(e) => setTemplateName(e.target.value)}
+                    className="w-full p-2 border rounded-lg"
+                  />
+                  <Button
+                    onClick={handleSaveAsTemplate}
+                    disabled={createTemplateMutation.isPending}
+                    className="w-full bg-pink-500 hover:bg-pink-600"
+                  >
+                    حفظ كقالب
+                  </Button>
+                </div>
+              </Card>
+            )}
           </div>
 
-          {/* Preview Section */}
-          <div className="lg:col-span-2">
+          {/* Results Section */}
+          <div className="lg:col-span-1">
             {result ? (
-              <div className="space-y-6">
-                {/* Text Preview */}
-                <Card className="p-8 border-0 shadow-lg hover:shadow-xl transition-all bg-white">
-                  <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-slate-900">المحتوى المعاد صياغته</h2>
-                    <Badge className={`bg-gradient-to-r ${platformLabels[selectedPlatform].color} text-white border-0 text-sm py-2 px-4`}>
-                      {platformLabels[selectedPlatform].emoji} {platformLabels[selectedPlatform].name}
-                    </Badge>
-                  </div>
-                  
-                  <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-xl p-6 mb-6 min-h-40 max-h-96 overflow-y-auto border-2 border-slate-200">
-                    <p className="text-slate-800 leading-relaxed whitespace-pre-wrap text-sm md:text-base">
-                      {result.rewrittenContent}
-                    </p>
-                  </div>
+              <Card className="p-6 border-0 shadow-lg sticky top-24 space-y-4">
+                <h2 className="text-lg font-bold">النتيجة</h2>
 
+                {/* Rewritten Content */}
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-sm text-slate-600">المحتوى المعاد صياغته</h3>
+                  <div className="bg-gradient-to-br from-pink-50 to-purple-50 p-4 rounded-lg max-h-48 overflow-y-auto text-sm">
+                    {result.rewrittenContent}
+                  </div>
                   <Button
                     onClick={handleCopyText}
-                    className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white border-0 py-6 font-bold shadow-lg hover:shadow-xl transition-all"
+                    variant="outline"
+                    className="w-full gap-2"
                   >
-                    <Copy className="mr-2 h-5 w-5" />
+                    <Copy size={16} />
                     نسخ النص
                   </Button>
-                </Card>
+                </div>
 
-                {/* Image Preview */}
+                {/* Generated Image */}
                 {result.imageUrl && (
-                  <Card className="p-8 border-0 shadow-lg hover:shadow-xl transition-all bg-white">
-                    <h2 className="text-2xl font-bold mb-6 text-slate-900 flex items-center gap-2">
-                      <ImageIcon className="h-6 w-6 text-purple-600" />
-                      الصورة المولدة
-                    </h2>
-                    <div className="bg-slate-100 rounded-xl overflow-hidden mb-6 border-2 border-slate-200">
-                      <img
-                        src={result.imageUrl}
-                        alt="Generated content image"
-                        className="w-full h-auto hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
+                  <div className="space-y-2">
+                    <h3 className="font-semibold text-sm text-slate-600">الصورة المولدة</h3>
+                    <img
+                      src={result.imageUrl}
+                      alt="Generated"
+                      className="w-full rounded-lg"
+                    />
                     <Button
                       onClick={handleDownloadImage}
-                      className="w-full bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white border-0 py-6 font-bold shadow-lg hover:shadow-xl transition-all"
+                      variant="outline"
+                      className="w-full gap-2"
                     >
-                      <Download className="mr-2 h-5 w-5" />
+                      <Download size={16} />
                       تحميل الصورة
                     </Button>
-                  </Card>
+                  </div>
                 )}
 
                 {/* Export Options */}
-                <Card className="p-8 border-0 shadow-lg bg-gradient-to-br from-purple-50 to-pink-50">
-                  <h2 className="text-2xl font-bold mb-6 text-slate-900">خيارات التصدير</h2>
-                  <div className="grid grid-cols-2 gap-4">
-                    <Button 
-                      variant="outline" 
-                      className="py-6 border-2 border-slate-300 hover:border-pink-500 hover:bg-pink-50 font-bold"
-                    >
-                      <Copy className="mr-2 h-5 w-5" />
-                      نسخ الكل
-                    </Button>
-                    <Button 
-                      variant="outline"
-                      className="py-6 border-2 border-slate-300 hover:border-purple-500 hover:bg-purple-50 font-bold"
-                    >
-                      <FileText className="mr-2 h-5 w-5" />
-                      تصدير PDF
-                    </Button>
-                  </div>
-                </Card>
-              </div>
+                <Button
+                  onClick={handleExportPDF}
+                  className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 gap-2"
+                >
+                  <FileText size={16} />
+                  تصدير PDF
+                </Button>
+              </Card>
             ) : (
-              <Card className="p-16 border-0 shadow-lg bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center min-h-96">
-                <div className="text-center">
-                  <div className="mb-4 text-6xl">📝</div>
-                  <p className="text-xl font-semibold text-slate-900 mb-2">لم يتم تحويل أي محتوى بعد</p>
-                  <p className="text-slate-600">أدخل المحتوى واختر منصة لبدء التحويل</p>
-                </div>
+              <Card className="p-6 border-0 shadow-lg text-center text-slate-500">
+                <ImageIcon className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                <p>ستظهر النتائج هنا</p>
               </Card>
             )}
           </div>

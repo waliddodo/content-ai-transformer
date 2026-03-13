@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, platforms, transformations, exportHistory, InsertTransformation, InsertExportHistory } from "../drizzle/schema";
+import { InsertUser, users, platforms, transformations, exportHistory, templates, InsertTransformation, InsertExportHistory, InsertTemplate } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -137,4 +137,52 @@ export async function recordExport(exportRecord: InsertExportHistory) {
   const db = await getDb();
   if (!db) return undefined;
   return db.insert(exportHistory).values(exportRecord);
+}
+
+// Templates queries
+export async function createTemplate(template: InsertTemplate) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.insert(templates).values(template);
+  const inserted = await db.select().from(templates).where(eq(templates.userId, template.userId)).orderBy((t) => t.id).limit(1);
+  return inserted.length > 0 ? inserted[0] : undefined;
+}
+
+export async function getUserTemplates(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(templates).where(eq(templates.userId, userId));
+}
+
+export async function getTemplateById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(templates).where(eq(templates.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateTemplate(id: number, updates: Partial<InsertTemplate>) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.update(templates).set(updates).where(eq(templates.id, id));
+}
+
+export async function deleteTemplate(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.delete(templates).where(eq(templates.id, id));
+}
+
+export async function toggleTemplateFavorite(id: number, isFavorite: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.update(templates).set({ isFavorite }).where(eq(templates.id, id));
+}
+
+export async function incrementTemplateUsage(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const template = await getTemplateById(id);
+  if (!template) return undefined;
+  return db.update(templates).set({ usageCount: (template.usageCount || 0) + 1 }).where(eq(templates.id, id));
 }

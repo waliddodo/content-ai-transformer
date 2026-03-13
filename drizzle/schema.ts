@@ -65,3 +65,20 @@ export const exportHistory = mysqlTable("exportHistory", {
 
 export type ExportHistory = typeof exportHistory.$inferSelect;
 export type InsertExportHistory = typeof exportHistory.$inferInsert;
+export const templates = mysqlTable("templates", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
+  description: text("description"),
+  platformId: int("platformId").notNull(),
+  style: varchar("style", { length: 50 }).notNull(),
+  tone: varchar("tone", { length: 50 }),
+  instructions: text("instructions"),
+  isFavorite: int("isFavorite").default(0).notNull(),
+  usageCount: int("usageCount").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Template = typeof templates.$inferSelect;
+export type InsertTemplate = typeof templates.$inferInsert;
