@@ -4,11 +4,12 @@ import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Copy, Download, FileText, ArrowLeft, Zap, Image as ImageIcon, Save } from "lucide-react";
+import { Loader2, Copy, Download, FileText, ArrowLeft, Zap, Image as ImageIcon, Save, Edit3 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
 import { exportToPDF } from "@/lib/pdfExport";
+import ImageEditor from "@/components/ImageEditor";
 
 export default function Editor() {
   const [, setLocation] = useLocation();
@@ -21,6 +22,8 @@ export default function Editor() {
     rewrittenContent: string;
     imageUrl?: string;
   } | null>(null);
+  const [showImageEditor, setShowImageEditor] = useState(false);
+  const [editedImageUrl, setEditedImageUrl] = useState<string | null>(null);
 
   const { data: templates = [] } = trpc.templates.list.useQuery({
     platformId: selectedPlatform === "blog" ? 1 : selectedPlatform === "facebook" ? 2 : selectedPlatform === "instagram" ? 3 : selectedPlatform === "twitter" ? 4 : 5,
@@ -29,9 +32,9 @@ export default function Editor() {
   const transformMutation = trpc.transformations.create.useMutation({
     onSuccess: (data) => {
       setResult(data);
+      setEditedImageUrl(null);
       toast.success("تم تحويل المحتوى بنجاح!");
       if (selectedTemplate) {
-        // Increment template usage
         const templateId = parseInt(selectedTemplate);
         if (templateId) {
           // Usage tracking will happen in the background
@@ -108,13 +111,26 @@ export default function Editor() {
   };
 
   const handleDownloadImage = () => {
-    if (result?.imageUrl) {
+    const imageToDownload = editedImageUrl || result?.imageUrl;
+    if (imageToDownload) {
       const link = document.createElement("a");
-      link.href = result.imageUrl;
+      link.href = imageToDownload;
       link.download = `content-${selectedPlatform}-${Date.now()}.png`;
       link.click();
       toast.success("تم تحميل الصورة!");
     }
+  };
+
+  const handleEditImage = () => {
+    if (result?.imageUrl) {
+      setShowImageEditor(true);
+    }
+  };
+
+  const handleSaveEditedImage = (editedUrl: string) => {
+    setEditedImageUrl(editedUrl);
+    setShowImageEditor(false);
+    toast.success("تم حفظ الصورة المعدلة!");
   };
 
   const handleExportPDF = async () => {
@@ -125,7 +141,7 @@ export default function Editor() {
         originalContent: content,
         rewrittenContent: result.rewrittenContent,
         platformId: selectedPlatform,
-        imageUrl: result.imageUrl,
+        imageUrl: editedImageUrl || result.imageUrl,
         createdAt: new Date(),
       });
       toast.success("تم تحميل ملف PDF بنجاح!");
@@ -146,6 +162,31 @@ export default function Editor() {
     id: key,
     ...value,
   }));
+
+  // Image Editor Modal
+  if (showImageEditor && (editedImageUrl || result?.imageUrl)) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 p-4" dir="rtl">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="text-3xl font-bold text-white">محرر الصور</h1>
+            <Button
+              onClick={() => setShowImageEditor(false)}
+              variant="outline"
+              className="border-slate-600 text-white hover:bg-slate-800"
+            >
+              إغلاق
+            </Button>
+          </div>
+          <ImageEditor
+            imageUrl={editedImageUrl || result?.imageUrl || ""}
+            onSave={handleSaveEditedImage}
+            onClose={() => setShowImageEditor(false)}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100" dir="rtl">
@@ -318,14 +359,22 @@ export default function Editor() {
                 </div>
 
                 {/* Generated Image */}
-                {result.imageUrl && (
+                {(editedImageUrl || result.imageUrl) && (
                   <div className="space-y-2">
                     <h3 className="font-semibold text-sm text-slate-600">الصورة المولدة</h3>
                     <img
-                      src={result.imageUrl}
+                      src={editedImageUrl || result.imageUrl}
                       alt="Generated"
                       className="w-full rounded-lg"
                     />
+                    <Button
+                      onClick={handleEditImage}
+                      variant="outline"
+                      className="w-full gap-2"
+                    >
+                      <Edit3 className="w-4 h-4" />
+                      تحرير الصورة
+                    </Button>
                     <Button
                       onClick={handleDownloadImage}
                       variant="outline"
