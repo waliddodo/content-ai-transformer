@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import Editor from "./pages/Editor";
 import Dashboard from "./pages/Dashboard";
 import Templates from "./pages/Templates";
+import Collaboration from "./pages/Collaboration";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -17,6 +18,7 @@ function Router() {
       <Route path={"/editor"} component={Editor} />
       <Route path={"/dashboard"} component={Dashboard} />
       <Route path={"/templates"} component={Templates} />
+      <Route path={"/collaboration"} component={Collaboration} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

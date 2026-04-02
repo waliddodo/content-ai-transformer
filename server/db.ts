@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, platforms, transformations, exportHistory, templates, InsertTransformation, InsertExportHistory, InsertTemplate } from "../drizzle/schema";
+import { InsertUser, users, platforms, transformations, exportHistory, templates, teams, teamMembers, sharedContent, comments, notifications, InsertTransformation, InsertExportHistory, InsertTemplate, InsertTeam, InsertTeamMember, InsertSharedContent, InsertComment, InsertNotification } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -185,4 +185,71 @@ export async function incrementTemplateUsage(id: number) {
   const template = await getTemplateById(id);
   if (!template) return undefined;
   return db.update(templates).set({ usageCount: (template.usageCount || 0) + 1 }).where(eq(templates.id, id));
+}
+
+// Collaboration Functions
+export async function createTeam(team: InsertTeam) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.insert(teams).values(team);
+  const inserted = await db.select().from(teams).where(eq(teams.ownerId, team.ownerId)).orderBy((t) => t.id).limit(1);
+  return inserted.length > 0 ? inserted[0] : undefined;
+}
+
+export async function addTeamMember(member: InsertTeamMember) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.insert(teamMembers).values(member);
+}
+
+export async function shareContent(share: InsertSharedContent) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.insert(sharedContent).values(share);
+}
+
+export async function addComment(comment: InsertComment) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.insert(comments).values(comment);
+  const inserted = await db.select().from(comments).where(eq(comments.userId, comment.userId)).orderBy((c) => c.id).limit(1);
+  return inserted.length > 0 ? inserted[0] : undefined;
+}
+
+export async function createNotification(notification: InsertNotification) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.insert(notifications).values(notification);
+}
+
+export async function getTeamsByUser(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(teams).where(eq(teams.ownerId, userId));
+}
+
+export async function getTeamMembers(teamId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(teamMembers).where(eq(teamMembers.teamId, teamId));
+}
+
+export async function getSharedContent(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(sharedContent).where(eq(sharedContent.sharedWith, userId));
+}
+
+export async function getContentComments(contentType: string, contentId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(comments).where(
+    and(eq(comments.contentType, contentType as any), eq(comments.contentId, contentId))
+  );
+}
+
+export async function getUserNotifications(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(notifications).where(eq(notifications.userId, userId));
 }
