@@ -22,12 +22,12 @@ export const REWRITING_STYLES = {
 };
 
 export const IMAGE_GENERATION_PROMPTS = {
-  blog: "Create a professional, informative blog header image that represents the article topic",
-  facebook: "Design an engaging social media image that captures attention and encourages sharing",
-  instagram: "Create a visually stunning, Instagram-ready image with vibrant colors and modern design",
-  twitter: "Design a striking Twitter card image that stands out in feeds",
-  linkedin: "Create a professional LinkedIn article image that conveys expertise and authority",
-  youtube: "Design an eye-catching YouTube thumbnail that stands out in search results and recommendations",
-  reddit: "Create a compelling Reddit post image that captures attention in feeds and encourages engagement",
-  quora: "Design a professional Quora answer image that conveys authority and expertise on the topic",
+  blog: "Create a professional visual composition representing the article topic. Use abstract shapes, gradients, and visual metaphors. No text, no written words, no typography. Clean, modern aesthetic.",
+  facebook: "Design an engaging visual composition with vibrant colors and eye-catching elements. Use abstract patterns, shapes, or illustrations. No text, no written words. Social media ready.",
+  instagram: "Create a visually stunning, modern composition with vibrant colors and contemporary design elements. Use abstract art, gradients, or geometric patterns. No text, no written words.",
+  twitter: "Design a striking visual composition with bold colors and clean design. Use abstract elements or minimalist illustrations. No text, no written words. High contrast and visually impactful.",
+  linkedin: "Create a professional visual composition with sophisticated colors and design elements. Use abstract shapes or professional illustrations. No text, no written words. Corporate aesthetic.",
+  youtube: "Design an eye-catching visual composition with bold, vibrant colors and dynamic elements. Use abstract art or visual metaphors. No text, no written words. Attention-grabbing design.",
+  reddit: "Create a compelling visual composition with interesting colors and design elements. Use abstract patterns, illustrations, or visual storytelling. No text, no written words.",
+  quora: "Design a professional visual composition with authoritative design elements. Use abstract shapes, gradients, or professional illustrations. No text, no written words. Trustworthy aesthetic.",
 };
