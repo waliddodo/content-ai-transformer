@@ -1,6 +1,6 @@
 import { eq, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, platforms, transformations, exportHistory, templates, teams, teamMembers, sharedContent, comments, notifications, InsertTransformation, InsertExportHistory, InsertTemplate, InsertTeam, InsertTeamMember, InsertSharedContent, InsertComment, InsertNotification } from "../drizzle/schema";
+import { InsertUser, users, platforms, transformations, exportHistory, templates, teams, teamMembers, sharedContent, comments, notifications, publishedContent, InsertTransformation, InsertExportHistory, InsertTemplate, InsertTeam, InsertTeamMember, InsertSharedContent, InsertComment, InsertNotification, InsertPublishedContent } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -252,4 +252,38 @@ export async function getUserNotifications(userId: number) {
   const db = await getDb();
   if (!db) return [];
   return db.select().from(notifications).where(eq(notifications.userId, userId));
+}
+
+
+// Published Content Functions
+export async function scheduleContent(content: InsertPublishedContent) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.insert(publishedContent).values(content);
+  return result;
+}
+
+export async function getUserScheduledContent(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(publishedContent).where(eq(publishedContent.userId, userId));
+}
+
+export async function getScheduledContentById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(publishedContent).where(eq(publishedContent.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateScheduledContent(id: number, updates: Partial<InsertPublishedContent>) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.update(publishedContent).set(updates).where(eq(publishedContent.id, id));
+}
+
+export async function deleteScheduledContent(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.delete(publishedContent).where(eq(publishedContent.id, id));
 }

@@ -147,3 +147,19 @@ export const notifications = mysqlTable("notifications", {
 
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = typeof notifications.$inferInsert;
+
+export const publishedContent = mysqlTable("publishedContent", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  transformationId: int("transformationId").notNull(),
+  platformId: int("platformId").notNull(),
+  scheduledFor: timestamp("scheduledFor").notNull(),
+  status: mysqlEnum("status", ["scheduled", "published", "failed"]).default("scheduled").notNull(),
+  publishedAt: timestamp("publishedAt"),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type PublishedContent = typeof publishedContent.$inferSelect;
+export type InsertPublishedContent = typeof publishedContent.$inferInsert;

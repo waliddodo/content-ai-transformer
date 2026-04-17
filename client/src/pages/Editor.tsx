@@ -215,14 +215,23 @@ export default function Editor() {
               <p className="text-sm text-slate-500">أعد صياغة محتواك لأي منصة</p>
             </div>
           </div>
-          <Button
-            onClick={() => setLocation("/templates")}
-            variant="outline"
-            className="gap-2"
-          >
-            <Save size={18} />
-            إدارة القوالب
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => setLocation("/calendar")}
+              variant="outline"
+              className="gap-2"
+            >
+              📅 جدول النشر
+            </Button>
+            <Button
+              onClick={() => setLocation("/templates")}
+              variant="outline"
+              className="gap-2"
+            >
+              <Save size={18} />
+              إدارة القوالب
+            </Button>
+          </div>
         </div>
       </div>
 
