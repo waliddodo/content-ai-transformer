@@ -61,6 +61,9 @@ export default function Home() {
     { name: "إنستجرام", emoji: "📸", color: "from-pink-500 to-purple-600" },
     { name: "تويتر", emoji: "🐦", color: "from-sky-400 to-sky-500" },
     { name: "لينكدإن", emoji: "💼", color: "from-blue-700 to-blue-800" },
+    { name: "يوتيوب", emoji: "📺", color: "from-red-500 to-red-600" },
+    { name: "ريديت", emoji: "🔗", color: "from-orange-500 to-orange-600" },
+    { name: "كورا", emoji: "❓", color: "from-red-600 to-red-700" },
   ];
 
   return (

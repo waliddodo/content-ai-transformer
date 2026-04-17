@@ -15,6 +15,9 @@ const PLATFORM_LABELS: Record<string, { label: string; color: string; icon: stri
   instagram: { label: "إنستجرام", color: "bg-pink-100 text-pink-700", icon: "📸" },
   twitter: { label: "تويتر", color: "bg-cyan-100 text-cyan-700", icon: "🐦" },
   linkedin: { label: "لينكدإن", color: "bg-indigo-100 text-indigo-700", icon: "💼" },
+  youtube: { label: "يوتيوب", color: "bg-red-100 text-red-700", icon: "📺" },
+  reddit: { label: "ريديت", color: "bg-orange-100 text-orange-700", icon: "🔗" },
+  quora: { label: "كورا", color: "bg-red-50 text-red-600", icon: "❓" },
 };
 
 export default function Dashboard() {

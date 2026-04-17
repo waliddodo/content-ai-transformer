@@ -65,6 +65,36 @@ export const PLATFORMS: Record<string, PlatformConfig> = {
     description: "محتوى احترافي وتعليمي",
     style: "professional, insightful, industry-focused, thought leadership",
   },
+  youtube: {
+    id: "youtube",
+    name: "youtube",
+    displayName: "يوتيوب / YouTube",
+    imageWidth: 1280,
+    imageHeight: 720,
+    characterLimit: 5000,
+    description: "وصف الفيديو والتعليقات",
+    style: "engaging, descriptive, keyword-rich, with calls-to-action for views and subscriptions",
+  },
+  reddit: {
+    id: "reddit",
+    name: "reddit",
+    displayName: "ريديت / Reddit",
+    imageWidth: 1200,
+    imageHeight: 628,
+    characterLimit: 40000,
+    description: "محتوى نقاشي وجماهيري",
+    style: "conversational, authentic, community-focused, with relevant subreddit context and tone",
+  },
+  quora: {
+    id: "quora",
+    name: "quora",
+    displayName: "كورا / Quora",
+    imageWidth: 1200,
+    imageHeight: 628,
+    characterLimit: 10000,
+    description: "إجابات تفصيلية وموثوقة",
+    style: "informative, authoritative, well-structured with clear explanations and credibility",
+  },
 };
 
 export const PLATFORM_LIST = Object.values(PLATFORMS);

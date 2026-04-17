@@ -16,6 +16,9 @@ export const REWRITING_STYLES = {
   instagram: "concise, trendy, hashtag-friendly, visually appealing with line breaks for readability",
   twitter: "concise, punchy, viral-worthy, with relevant hashtags and maximum impact in 280 characters",
   linkedin: "professional, insightful, industry-focused, demonstrating thought leadership and expertise",
+  youtube: "engaging, descriptive, keyword-rich, optimized for video discovery with calls-to-action for subscriptions",
+  reddit: "conversational, authentic, community-focused, with appropriate tone for the subreddit and encouraging discussion",
+  quora: "informative, authoritative, well-structured with clear explanations, examples, and credibility markers",
 };
 
 export const IMAGE_GENERATION_PROMPTS = {
@@ -24,4 +27,7 @@ export const IMAGE_GENERATION_PROMPTS = {
   instagram: "Create a visually stunning, Instagram-ready image with vibrant colors and modern design",
   twitter: "Design a striking Twitter card image that stands out in feeds",
   linkedin: "Create a professional LinkedIn article image that conveys expertise and authority",
+  youtube: "Design an eye-catching YouTube thumbnail that stands out in search results and recommendations",
+  reddit: "Create a compelling Reddit post image that captures attention in feeds and encourages engagement",
+  quora: "Design a professional Quora answer image that conveys authority and expertise on the topic",
 };

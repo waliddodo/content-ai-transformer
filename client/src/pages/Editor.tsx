@@ -26,7 +26,7 @@ export default function Editor() {
   const [editedImageUrl, setEditedImageUrl] = useState<string | null>(null);
 
   const { data: templates = [] } = trpc.templates.list.useQuery({
-    platformId: selectedPlatform === "blog" ? 1 : selectedPlatform === "facebook" ? 2 : selectedPlatform === "instagram" ? 3 : selectedPlatform === "twitter" ? 4 : 5,
+    platformId: selectedPlatform === "blog" ? 1 : selectedPlatform === "facebook" ? 2 : selectedPlatform === "instagram" ? 3 : selectedPlatform === "twitter" ? 4 : selectedPlatform === "linkedin" ? 5 : selectedPlatform === "youtube" ? 6 : selectedPlatform === "reddit" ? 7 : 8,
   });
 
   const transformMutation = trpc.transformations.create.useMutation({
@@ -91,6 +91,9 @@ export default function Editor() {
       instagram: 3,
       twitter: 4,
       linkedin: 5,
+      youtube: 6,
+      reddit: 7,
+      quora: 8,
     };
 
     createTemplateMutation.mutate({
@@ -156,6 +159,9 @@ export default function Editor() {
     instagram: { name: "إنستجرام", emoji: "📸", color: "from-pink-500 to-purple-600" },
     twitter: { name: "تويتر", emoji: "🐦", color: "from-sky-400 to-sky-500" },
     linkedin: { name: "لينكدإن", emoji: "💼", color: "from-blue-700 to-blue-800" },
+    youtube: { name: "يوتيوب", emoji: "📺", color: "from-red-500 to-red-600" },
+    reddit: { name: "ريديت", emoji: "🔗", color: "from-orange-500 to-orange-600" },
+    quora: { name: "كورا", emoji: "❓", color: "from-red-600 to-red-700" },
   };
 
   const platforms = Object.entries(platformLabels).map(([key, value]) => ({
