@@ -1,0 +1,10 @@
+{
+  "name": "content_ai_transformer_frontend",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build:frontend": "vite build --config vite.frontend.config.ts",
+    "preview:frontend": "vite preview --config vite.frontend.config.ts"
+  }
+}

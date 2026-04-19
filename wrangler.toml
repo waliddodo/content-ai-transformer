@@ -1,0 +1,23 @@
+name = "content-ai-transformer"
+type = "javascript"
+account_id = ""
+workers_dev = true
+route = ""
+zone_id = ""
+
+[env.production]
+name = "content-ai-transformer"
+route = ""
+zone_id = ""
+
+[build]
+command = "pnpm build:frontend"
+cwd = "./"
+watch_paths = ["client/src/**/*.{ts,tsx,css}"]
+
+[build.upload]
+format = "service-worker"
+
+[env.production.build]
+command = "pnpm build:frontend"
+cwd = "./"
